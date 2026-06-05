@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MedAnalyze — Ανάλυση Εξετάσεων Αίματος</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f5f2ee;
+    --surface: #ffffff;
+    --primary: #1a3a2a;
+    --accent: #4a9e6b;
+    --accent-light: #e8f5ee;
+    --text: #1a1a1a;
+    --text-muted: #6b7280;
+    --border: #e5e0d8;
+    --danger: #c0392b;
+    --warning: #e67e22;
+    --success: #27ae60;
+    --shadow: 0 4px 24px rgba(0,0,0,0.08);
+    --purple: #7c3aed;
+    --purple-light: #ede9fe;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* Header */
+  header {
+    background: var(--primary);
+    padding: 1.5rem 2rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .logo {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.8rem;
+    color: #fff;
+    letter-spacing: -0.5px;
+  }
+
+  .logo span { color: var(--accent); }
+
+  .tagline {
+    color: rgba(255,255,255,0.6);
+    font-size: 0.85rem;
+    font-weight: 300;
+  }
+
+  /* Main layout */
+  main {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 2.5rem 1.5rem;
+  }
+
+  /* API Key section */
+  .api-section {
+    background: var(--surface);
+    border-radius: 16px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+  }
+
+  .api-section label {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+    margin-bottom: 0.6rem;
+  }
+
+  .api-row {
+    display: flex;
+    gap: 0.75rem;
+  }
+
+  .api-row input {
+    flex: 1;
+    padding: 0.75rem 1rem;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    font-family: monospace;
+    font-size: 0.85rem;
+    background: var(--bg);
+    color: var(--text);
+    transition: border-color 0.2s;
+  }
+
+  .api-row input:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+
+  .btn-save {
+    padding: 0.75rem 1.25rem;
+    background: var(--primary);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 600;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: background 0.2s;
+    white-space: nowrap;
+  }
+
+  .btn-save:hover { background: var(--accent); }
+
+  .api-status {
+    margin-top: 0.5rem;
+    font-size: 0.8rem;
+    color: var(--success);
+    display: none;
+  }
+
+  /* Input card */
+  .card {
+    background: var(--surface);
+    border-radius: 16px;
+    padding: 2rem;
+    margin-bottom: 1.5rem;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+  }
+
+  .card-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.4rem;
+    color: var(--primary);
+    margin-bottom: 0.4rem;
+  }
+
+  .card-desc {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    margin-bottom: 1.5rem;
+    line-height: 1.6;
+  }
+
+  /* Section label inside card */
+  .section-label {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+    margin-bottom: 0.5rem;
+    margin-top: 1.25rem;
+  }
+
+  .section-label:first-of-type { margin-top: 0; }
+
+  /* Health history card */
+  .health-card {
+    background: var(--purple-light);
+    border-radius: 16px;
+    padding: 2rem;
+    margin-bottom: 1.5rem;
+    border: 1px solid #ddd6fe;
+    box-shadow: var(--shadow);
+  }
+
+  .health-card .card-title { color: var(--purple); }
+
+  .health-card textarea {
+    border-color: #ddd6fe;
+    background: #fff;
+  }
+
+  .health-card textarea:focus {
+    border-color: var(--purple);
+  }
+
+  .health-tag {
+    display: inline-block;
+    background: #fff;
+    border: 1.5px solid #ddd6fe;
+    border-radius: 20px;
+    padding: 0.3rem 0.8rem;
+    font-size: 0.78rem;
+    color: var(--purple);
+    font-weight: 500;
+    margin: 0.25rem 0.2rem 0 0;
+    cursor: pointer;
+    transition: all 0.15s;
+    user-select: none;
+  }
+
+  .health-tag:hover {
+    background: var(--purple);
+    color: #fff;
+    border-color: var(--purple);
+  }
+
+  .health-tags-hint {
+    font-size: 0.78rem;
+    color: #7c3aed99;
+    margin-top: 0.4rem;
+  }
+
+  /* Location */
+  .location-row {
+    display: flex;
+    gap: 0.75rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .location-row input {
+    flex: 1;
+    padding: 0.75rem 1rem;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    background: var(--bg);
+    transition: border-color 0.2s;
+  }
+
+  .location-row input:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+
+  /* Textarea */
+  textarea {
+    width: 100%;
+    padding: 1rem;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    line-height: 1.6;
+    background: var(--bg);
+    color: var(--text);
+    resize: vertical;
+    transition: border-color 0.2s;
+  }
+
+  textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+
+  #examInput { min-height: 160px; }
+  #healthInput { min-height: 110px; }
+
+  .textarea-hint {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    margin-top: 0.5rem;
+  }
+
+  /* Analyze button */
+  .btn-analyze {
+    width: 100%;
+    margin-top: 1.25rem;
+    padding: 1rem;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 600;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+  }
+
+  .btn-analyze:hover { background: var(--primary); transform: translateY(-1px); }
+  .btn-analyze:disabled { background: #9ca3af; cursor: not-allowed; transform: none; }
+
+  /* Loading */
+  .loading {
+    display: none;
+    text-align: center;
+    padding: 2rem;
+    color: var(--text-muted);
+  }
+
+  .spinner {
+    width: 36px;
+    height: 36px;
+    border: 3px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin: 0 auto 1rem;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Results */
+  .results { display: none; }
+
+  .disclaimer {
+    background: #fff8e1;
+    border: 1px solid #f59e0b;
+    border-radius: 10px;
+    padding: 0.9rem 1.1rem;
+    font-size: 0.82rem;
+    color: #92400e;
+    margin-bottom: 1.25rem;
+    line-height: 1.5;
+  }
+
+  .disclaimer strong { display: block; margin-bottom: 0.2rem; }
+
+  /* Context badge shown in results */
+  .context-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    background: var(--purple-light);
+    border: 1px solid #ddd6fe;
+    border-radius: 20px;
+    padding: 0.4rem 0.9rem;
+    font-size: 0.78rem;
+    color: var(--purple);
+    font-weight: 500;
+    margin-bottom: 1.25rem;
+  }
+
+  /* Values grid */
+  .values-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .value-card {
+    background: var(--surface);
+    border-radius: 12px;
+    padding: 1.1rem 1.25rem;
+    border: 1.5px solid var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .value-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 4px;
+    height: 100%;
+  }
+
+  .value-card.normal::before { background: var(--success); }
+  .value-card.high::before { background: var(--danger); }
+  .value-card.low::before { background: var(--warning); }
+
+  .value-name {
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    margin-bottom: 0.3rem;
+  }
+
+  .value-number {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.5rem;
+    color: var(--primary);
+    margin-bottom: 0.3rem;
+  }
+
+  .value-status {
+    display: inline-block;
+    padding: 0.2rem 0.6rem;
+    border-radius: 20px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+  }
+
+  .normal .value-status { background: #d1fae5; color: #065f46; }
+  .high .value-status { background: #fee2e2; color: #991b1b; }
+  .low .value-status { background: #fef3c7; color: #92400e; }
+
+  .value-explanation {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    line-height: 1.5;
+  }
+
+  /* Summary section */
+  .summary-card {
+    background: var(--surface);
+    border-radius: 16px;
+    padding: 1.75rem;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    margin-bottom: 1.25rem;
+  }
+
+  .summary-card h3 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.2rem;
+    color: var(--primary);
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .summary-text {
+    font-size: 0.92rem;
+    line-height: 1.7;
+    color: var(--text);
+  }
+
+  /* Tips card */
+  .tips-card {
+    background: var(--surface);
+    border-radius: 16px;
+    padding: 1.75rem;
+    border: 1px solid #ddd6fe;
+    box-shadow: var(--shadow);
+    margin-bottom: 1.25rem;
+  }
+
+  .tips-card h3 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.2rem;
+    color: var(--purple);
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .tips-list {
+    list-style: none;
+    padding: 0;
+  }
+
+  .tips-list li {
+    font-size: 0.9rem;
+    line-height: 1.6;
+    color: var(--text);
+    padding: 0.6rem 0;
+    border-bottom: 1px solid #f3f0ff;
+    display: flex;
+    gap: 0.6rem;
+  }
+
+  .tips-list li:last-child { border-bottom: none; }
+
+  .tip-bullet {
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+    background: var(--purple-light);
+    color: var(--purple);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.65rem;
+    font-weight: 700;
+    margin-top: 0.1rem;
+  }
+
+  /* Doctor recommendation */
+  .doctor-card {
+    background: var(--accent-light);
+    border-radius: 16px;
+    padding: 1.75rem;
+    border: 1px solid #c6e8d4;
+    margin-bottom: 1.25rem;
+  }
+
+  .doctor-card h3 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.2rem;
+    color: var(--primary);
+    margin-bottom: 0.75rem;
+  }
+
+  .doctor-specialty {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--primary);
+    margin-bottom: 0.5rem;
+  }
+
+  .doctor-reason {
+    font-size: 0.88rem;
+    color: #2d6a4f;
+    line-height: 1.6;
+    margin-bottom: 1.25rem;
+  }
+
+  .maps-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.25rem;
+    background: var(--primary);
+    color: #fff;
+    border-radius: 10px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.88rem;
+    transition: background 0.2s;
+  }
+
+  .maps-btn:hover { background: var(--accent); }
+
+  /* Error */
+  .error-msg {
+    background: #fee2e2;
+    border: 1px solid #fca5a5;
+    border-radius: 10px;
+    padding: 1rem;
+    color: var(--danger);
+    font-size: 0.88rem;
+    display: none;
+    margin-top: 1rem;
+  }
+
+  /* Footer */
+  footer {
+    text-align: center;
+    padding: 2rem;
+    color: var(--text-muted);
+    font-size: 0.78rem;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="logo">Med<span>Analyze</span></div>
+    <div class="tagline">Κατανόηση εξετάσεων αίματος με τη βοήθεια AI</div>
+  </div>
+</header>
+
+<main>
+
+  <!-- API Key -->
+  <div class="api-section">
+    <label>🔑 Anthropic API Key</label>
+    <div class="api-row">
+      <input type="password" id="apiKey" placeholder="sk-ant-api03-..." />
+      <button class="btn-save" onclick="saveKey()">Αποθήκευση</button>
+    </div>
+    <div class="api-status" id="apiStatus">✓ Κλειδί αποθηκεύτηκε</div>
+  </div>
+
+  <!-- Health history -->
+  <div class="health-card">
+    <div class="card-title">🩺 Ιστορικό Υγείας & Συμπτώματα</div>
+    <div class="card-desc">Περίγραψε τυχόν χρόνια προβλήματα, παθήσεις ή συμπτώματα που αντιμετωπίζεις. Η ανάλυσή σου θα είναι πιο στοχευμένη.</div>
+
+    <textarea id="healthInput" placeholder="Παράδειγμα:&#10;Έχω διαβήτη τύπου 2 από το 2018 και παίρνω μετφορμίνη. Τελευταία νιώθω συχνά κούραση και ζάλη. Έχω επίσης οικογενειακό ιστορικό καρδιακών προβλημάτων."></textarea>
+    <div class="textarea-hint">💡 Γράψε όσα θεωρείς σχετικά — φάρμακα, διάγνωση, συμπτώματα, οικογενειακό ιστορικό</div>
+
+    <div style="margin-top: 0.75rem;">
+      <span class="health-tag" onclick="addTag('Διαβήτης τύπου 2')">Διαβήτης τύπου 2</span>
+      <span class="health-tag" onclick="addTag('Υπέρταση')">Υπέρταση</span>
+      <span class="health-tag" onclick="addTag('Υποθυρεοειδισμός')">Υποθυρεοειδισμός</span>
+      <span class="health-tag" onclick="addTag('Υψηλή χοληστερίνη')">Υψηλή χοληστερίνη</span>
+      <span class="health-tag" onclick="addTag('Αναιμία')">Αναιμία</span>
+      <span class="health-tag" onclick="addTag('Καρδιακά προβλήματα')">Καρδιακά προβλήματα</span>
+      <span class="health-tag" onclick="addTag('Χρόνια κόπωση')">Χρόνια κόπωση</span>
+      <span class="health-tag" onclick="addTag('Παχυσαρκία')">Παχυσαρκία</span>
+    </div>
+    <div class="health-tags-hint">▲ Κλίκ για γρήγορη προσθήκη</div>
+  </div>
+
+  <!-- Input -->
+  <div class="card">
+    <div class="card-title">Εισαγωγή Εξετάσεων</div>
+    <div class="card-desc">Αντέγραψε τις τιμές από τις εξετάσεις σου. Μπορείς να γράψεις π.χ. "Γλυκόζη: 110, Χοληστερίνη: 220, Αιμοσφαιρίνη: 11.5"</div>
+
+    <div class="location-row">
+      <input type="text" id="location" placeholder="📍 Περιοχή σου (π.χ. Αθήνα Κολωνάκι)" />
+    </div>
+
+    <textarea id="examInput" placeholder="Παράδειγμα:&#10;Γλυκόζη: 110 mg/dL&#10;Χοληστερίνη: 220 mg/dL&#10;Τριγλυκερίδια: 180 mg/dL&#10;Αιμοσφαιρίνη: 11.5 g/dL&#10;Λευκά αιμοσφαίρια: 9500&#10;Κρεατινίνη: 0.9 mg/dL"></textarea>
+    <div class="textarea-hint">💡 Γράψε ό,τι έχεις — δεν χρειάζεται ειδική μορφή</div>
+
+    <button class="btn-analyze" id="analyzeBtn" onclick="analyze()">
+      🔬 Ανάλυση Εξετάσεων
+    </button>
+    <div class="error-msg" id="errorMsg"></div>
+  </div>
+
+  <!-- Loading -->
+  <div class="loading" id="loading">
+    <div class="spinner"></div>
+    <p>Αναλύω τις εξετάσεις σου...</p>
+  </div>
+
+  <!-- Results -->
+  <div class="results" id="results">
+    <div class="disclaimer">
+      <strong>⚠️ Σημαντική σημείωση</strong>
+      Οι πληροφορίες αυτές είναι γενικού χαρακτήρα και δεν αντικαθιστούν την ιατρική γνώμη. Συμβουλέψου πάντα γιατρό.
+    </div>
+
+    <div class="context-badge" id="contextBadge" style="display:none;">
+      🩺 Η ανάλυση λαμβάνει υπόψη το ιστορικό υγείας σου
+    </div>
+
+    <div class="values-grid" id="valuesGrid"></div>
+
+    <div class="summary-card" id="summaryCard">
+      <h3>📋 Γενική Εικόνα</h3>
+      <div class="summary-text" id="summaryText"></div>
+    </div>
+
+    <div class="tips-card" id="tipsCard" style="display:none;">
+      <h3>💜 Εξατομικευμένες Συμβουλές</h3>
+      <ul class="tips-list" id="tipsList"></ul>
+    </div>
+
+    <div class="doctor-card" id="doctorCard">
+      <h3>👨‍⚕️ Συνιστώμενος Γιατρός</h3>
+      <div class="doctor-specialty" id="doctorSpecialty"></div>
+      <div class="doctor-reason" id="doctorReason"></div>
+      <a href="#" class="maps-btn" id="mapsLink" target="_blank">
+        🗺️ Βρες γιατρό στην περιοχή σου
+      </a>
+    </div>
+  </div>
+
+</main>
+
+<footer>MedAnalyze · Powered by Claude AI · Δεν αποθηκεύονται δεδομένα υγείας</footer>
+
+<script>
+let savedKey = '';
+
+function saveKey() {
+  const key = document.getElementById('apiKey').value.trim();
+  if (!key.startsWith('sk-ant')) {
+    alert('Το κλειδί δεν φαίνεται σωστό. Ξεκινάει με sk-ant-...');
+    return;
+  }
+  savedKey = key;
+  document.getElementById('apiStatus').style.display = 'block';
+}
+
+function addTag(text) {
+  const ta = document.getElementById('healthInput');
+  const current = ta.value.trim();
+  if (current && !current.endsWith(',') && !current.endsWith('.') && !current.endsWith('\n')) {
+    ta.value = current + ', ' + text;
+  } else if (current) {
+    ta.value = current + ' ' + text;
+  } else {
+    ta.value = text;
+  }
+  ta.focus();
+}
+
+async function analyze() {
+  const key = savedKey || document.getElementById('apiKey').value.trim();
+  const exams = document.getElementById('examInput').value.trim();
+  const health = document.getElementById('healthInput').value.trim();
+  const location = document.getElementById('location').value.trim();
+
+  if (!key) { showError('Παρακαλώ εισάγετε το API key σας.'); return; }
+  if (!exams) { showError('Παρακαλώ εισάγετε τις εξετάσεις σας.'); return; }
+
+  document.getElementById('analyzeBtn').disabled = true;
+  document.getElementById('loading').style.display = 'block';
+  document.getElementById('results').style.display = 'none';
+  document.getElementById('errorMsg').style.display = 'none';
+
+  const healthSection = health
+    ? `\nΙστορικό υγείας / χρόνια προβλήματα / συμπτώματα:\n${health}\n`
+    : '';
+
+  const tipsInstruction = health
+    ? `"personalizedTips": ["Συμβουλή 1 βασισμένη στο ιστορικό υγείας", "Συμβουλή 2", "Συμβουλή 3"] (3-5 εξατομικευμένες συμβουλές που συνδυάζουν τα αποτελέσματα με το ιστορικό υγείας),`
+    : `"personalizedTips": [],`;
+
+  const prompt = `Είσαι βοηθός ανάλυσης ιατρικών εξετάσεων. Ο χρήστης σου δίνει τιμές εξετάσεων αίματος${health ? ' και πληροφορίες για το ιστορικό υγείας του' : ''}.
+${healthSection}
+Εξετάσεις αίματος:
+${exams}
+
+Περιοχή χρήστη: ${location || 'δεν δόθηκε'}
+
+${health ? 'Λάβε υπόψη το ιστορικό υγείας του χρήστη για να δώσεις πιο στοχευμένη ανάλυση και εξατομικευμένες συμβουλές. Εξήγησε πώς οι τιμές σχετίζονται με τα χρόνια προβλήματα/συμπτώματα που αναφέρει.' : ''}
+
+Απάντησε ΜΟΝΟ σε JSON με αυτή τη μορφή (χωρίς markdown, χωρίς backticks):
+{
+  "values": [
+    {
+      "name": "Όνομα εξέτασης",
+      "value": "τιμή με μονάδα",
+      "status": "normal" ή "high" ή "low",
+      "statusLabel": "Φυσιολογική" ή "Υψηλή" ή "Χαμηλή",
+      "explanation": "Απλή εξήγηση 1-2 προτάσεων στα ελληνικά${health ? ', σχετικά με το ιστορικό υγείας αν είναι релевant' : ''}"
+    }
+  ],
+  "summary": "Γενική σύνοψη 2-3 προτάσεων στα ελληνικά${health ? ', λαμβάνοντας υπόψη το ιστορικό υγείας' : ''}",
+  ${tipsInstruction}
+  "doctorSpecialty": "Ειδικότητα γιατρού που συνίσταται${health ? ' λαμβάνοντας υπόψη το ιστορικό υγείας' : ''}",
+  "doctorReason": "Γιατί συνίσταται αυτή η ειδικότητα, 1-2 προτάσεις${health ? ' με αναφορά στο ιστορικό υγείας' : ''}"
+}`;
+
+  try {
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': key,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify({
+        model: 'claude-haiku-4-5-20251001',
+        max_tokens: 2000,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+
+    if (!response.ok) {
+      const err = await response.json();
+      throw new Error(err.error?.message || 'Σφάλμα API');
+    }
+
+    const data = await response.json();
+    const text = data.content[0].text.trim();
+    const clean = text.replace(/```json|```/g, '').trim();
+    const parsed = JSON.parse(clean);
+
+    renderResults(parsed, location, health);
+
+  } catch (e) {
+    showError('Σφάλμα: ' + e.message);
+  } finally {
+    document.getElementById('analyzeBtn').disabled = false;
+    document.getElementById('loading').style.display = 'none';
+  }
+}
+
+function renderResults(data, location, health) {
+  // Context badge
+  const badge = document.getElementById('contextBadge');
+  badge.style.display = health ? 'inline-flex' : 'none';
+
+  // Values grid
+  const grid = document.getElementById('valuesGrid');
+  grid.innerHTML = '';
+  (data.values || []).forEach(v => {
+    grid.innerHTML += `
+      <div class="value-card ${v.status}">
+        <div class="value-name">${v.name}</div>
+        <div class="value-number">${v.value}</div>
+        <span class="value-status">${v.statusLabel}</span>
+        <div class="value-explanation">${v.explanation}</div>
+      </div>`;
+  });
+
+  // Summary
+  document.getElementById('summaryText').textContent = data.summary;
+
+  // Personalized tips
+  const tipsCard = document.getElementById('tipsCard');
+  const tipsList = document.getElementById('tipsList');
+  if (data.personalizedTips && data.personalizedTips.length > 0) {
+    tipsList.innerHTML = '';
+    data.personalizedTips.forEach((tip, i) => {
+      tipsList.innerHTML += `
+        <li>
+          <span class="tip-bullet">${i + 1}</span>
+          <span>${tip}</span>
+        </li>`;
+    });
+    tipsCard.style.display = 'block';
+  } else {
+    tipsCard.style.display = 'none';
+  }
+
+  // Doctor
+  document.getElementById('doctorSpecialty').textContent = '👨‍⚕️ ' + data.doctorSpecialty;
+  document.getElementById('doctorReason').textContent = data.doctorReason;
+
+  // Maps link
+  const mapsQuery = encodeURIComponent(data.doctorSpecialty + (location ? ' ' + location : ''));
+  document.getElementById('mapsLink').href = `https://www.google.com/maps/search/${mapsQuery}`;
+
+  document.getElementById('results').style.display = 'block';
+  document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
+}
+
+function showError(msg) {
+  const el = document.getElementById('errorMsg');
+  el.textContent = msg;
+  el.style.display = 'block';
+  document.getElementById('analyzeBtn').disabled = false;
+  document.getElementById('loading').style.display = 'none';
+}
+</script>
+</body>
+</html>
